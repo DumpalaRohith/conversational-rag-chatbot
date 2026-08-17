@@ -28,31 +28,36 @@ Question, embed, similarity search, relevant chunks, prompt, LLM, answer.
 - ORM: SQLAlchemy 2.0
 - LLM: Groq, Llama 3.3 70B Versatile
 - PDF Parsing: PyPDFLoader
-- Containerization: Docker
 
 ## Project Structure
 
-simple_rag/
+conversational-rag-chatbot/
 - app/
-  - main.py — FastAPI app and routes
+  - main.py — FastAPI app entry point
+  - routes.py — API route definitions
+  - config.py — application configuration
   - database.py — PostgreSQL connection and SQLAlchemy setup
   - models.py — Document and Chunk database models
+  - schemas.py — Pydantic request/response schemas
+  - create_tabels.py — database table creation script
   - ingest.py — PDF to text to chunks to embeddings to database
   - chat.py — question to retrieval to context to LLM to answer
+  - retriever.py — similarity search over stored embeddings
+  - prompt.py — prompt template construction
   - llm.py — Groq and Llama model configuration
+  - test_llm.py — LLM connectivity test script
 - documents/ — source PDFs
 - .env.example
 - .gitignore
-- .dockerignore
-- Dockerfile
+- README.md
 - requirements.txt
 
 ## Setup
 
 ### 1. Clone and install dependencies
 
-    git clone <repo-url>
-    cd simple_rag
+    git clone https://github.com/DumpalaRohith/conversational-rag-chatbot.git
+    cd conversational-rag-chatbot
     pip install -r requirements.txt
 
 ### 2. Configure environment variables
@@ -68,6 +73,10 @@ Make sure your PostgreSQL instance has the pgvector extension enabled.
 
     CREATE EXTENSION IF NOT EXISTS vector;
 
+Then create the required tables.
+
+    python app/create_tabels.py
+
 ### 4. Run the application
 
     uvicorn app.main:app --reload
@@ -76,9 +85,9 @@ The API runs at `http://localhost:8000`, with interactive Swagger docs at `http:
 
 ## Usage
 
-Ask a question about the ingested document through the `/chat` endpoint.
+Ask a question about the ingested document through the chat endpoint.
 
-Example request body sent to `POST /chat`:
+Example request body:
 
     {
       "question": "What is this document about?"
@@ -92,11 +101,6 @@ Example response:
 
 You can also test this directly through the Swagger UI at `/docs`.
 
-## Running With Docker
-
-    docker build -t rag-chatbot .
-    docker run -p 8000:8000 --env-file .env rag-chatbot
-
 ## Design Notes
 
 - Chunking with overlap: text is split with overlapping boundaries so important information is not cut off between chunks.
@@ -108,3 +112,4 @@ You can also test this directly through the Swagger UI at `/docs`.
 - Dynamic PDF upload endpoint (currently the chatbot answers over a pre-ingested document)
 - Support for multiple documents per session
 - Conversation memory for multi-turn follow-up questions
+- Docker support for consistent deployment across environments
